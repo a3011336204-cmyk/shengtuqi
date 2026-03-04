@@ -8,6 +8,11 @@
 </head>
 <body>
   <div class="container">
+    <!-- 离线提示 -->
+    <div id="offlineNotice" class="offline-notice" style="display: none;">
+      <span>⚠️ 网络连接已断开，部分功能可能无法使用</span>
+    </div>
+
     <!-- 头部 -->
     <header>
       <h1>🎨 儿童识字小报生成器</h1>
@@ -46,7 +51,13 @@
         <h2>第一步：请输入主题/场景</h2>
         <p class="hint">例如：超市、医院、公园、学校等</p>
 
-        <input type="text" id="themeInput" class="input-large" placeholder="请输入主题（2-20个字符）" maxlength="20">
+        <div class="input-with-validation">
+          <input type="text" id="themeInput" class="input-large" placeholder="请输入主题（2-20个字符）" maxlength="20">
+          <div class="input-feedback">
+            <span id="themeCharCount" class="char-count">0/20</span>
+            <span id="themeValidIcon" class="valid-icon"></span>
+          </div>
+        </div>
 
         <div class="theme-examples">
           <p>常见主题：</p>
@@ -76,7 +87,13 @@
         <h2>第二步：请输入小报标题</h2>
         <p class="hint">例如：《走进超市》《快乐医院》</p>
 
-        <input type="text" id="titleInput" class="input-large" placeholder="请输入标题">
+        <div class="input-with-validation">
+          <input type="text" id="titleInput" class="input-large" placeholder="请输入标题">
+          <div class="input-feedback">
+            <span id="titlePreview" class="title-preview"></span>
+            <span id="titleValidIcon" class="valid-icon"></span>
+          </div>
+        </div>
         <p class="note">💡 提示：如果不输入《》符号，系统会自动添加</p>
 
         <div class="button-group">
@@ -97,18 +114,100 @@
         </div>
 
         <div class="vocab-section">
-          <h3>1. 核心角色与设施 <button class="btn-small btn-success" onclick="addVocab('core')">+ 添加</button></h3>
+          <h3>1. 核心角色与设施 <span class="vocab-count" id="coreCount">(0)</span></h3>
           <div id="coreList" class="vocab-list"></div>
+          <div class="vocab-input-inline">
+            <input type="text" id="coreInput" class="vocab-inline-input" placeholder="格式：pīn yīn 汉字">
+            <button class="btn-small btn-success" onclick="addVocabInline('core')">+ 添加</button>
+          </div>
         </div>
 
         <div class="vocab-section">
-          <h3>2. 常见物品/工具 <button class="btn-small btn-success" onclick="addVocab('items')">+ 添加</button></h3>
+          <h3>2. 常见物品/工具 <span class="vocab-count" id="itemsCount">(0)</span></h3>
           <div id="itemsList" class="vocab-list"></div>
+          <div class="vocab-input-inline">
+            <input type="text" id="itemsInput" class="vocab-inline-input" placeholder="格式：pīn yīn 汉字">
+            <button class="btn-small btn-success" onclick="addVocabInline('items')">+ 添加</button>
+          </div>
         </div>
 
         <div class="vocab-section">
-          <h3>3. 环境与装饰 <button class="btn-small btn-success" onclick="addVocab('environment')">+ 添加</button></h3>
+          <h3>3. 环境与装饰 <span class="vocab-count" id="environmentCount">(0)</span></h3>
           <div id="envList" class="vocab-list"></div>
+          <div class="vocab-input-inline">
+            <input type="text" id="environmentInput" class="vocab-inline-input" placeholder="格式：pīn yīn 汉字">
+            <button class="btn-small btn-success" onclick="addVocabInline('environment')">+ 添加</button>
+          </div>
+        </div>
+
+        <!-- 高级设置 -->
+        <div class="advanced-settings">
+          <div class="advanced-header" onclick="toggleAdvancedSettings()">
+            <h3>⚙️ 高级设置</h3>
+            <span id="advancedToggle" class="toggle-icon">▼</span>
+          </div>
+          <div id="advancedPanel" class="advanced-panel">
+            <div class="setting-row">
+              <label>分辨率：</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="resolution" value="1024" checked>
+                  <span>1K (1024px)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="resolution" value="2048">
+                  <span>2K (2048px)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="resolution" value="4096">
+                  <span>4K (4096px)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label>画面比例：</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="aspectRatio" value="1:1">
+                  <span>1:1 (正方形)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="aspectRatio" value="3:4" checked>
+                  <span>3:4 (竖版)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="aspectRatio" value="16:9">
+                  <span>16:9 (横版)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label>输出格式：</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="format" value="png" checked>
+                  <span>PNG (高质量)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="format" value="jpg">
+                  <span>JPG (较小文件)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label>画风强度：</label>
+              <div class="slider-group">
+                <input type="range" id="styleStrength" min="1" max="10" value="7" class="slider">
+                <span id="styleStrengthValue" class="slider-value">7</span>
+                <span class="slider-hint">(1=写实 ↔ 10=卡通)</span>
+              </div>
+            </div>
+
+            <p class="note">💡 提示：高分辨率生成时间更长，建议先用1K测试效果</p>
+          </div>
         </div>
 
         <div class="button-group">
@@ -128,9 +227,24 @@
           <div class="loading-animation">
             <div class="spinner"></div>
             <p id="progressText">正在生成小报...</p>
+            <p id="progressStatus" class="progress-status"></p>
           </div>
           <div class="progress-bar-container">
             <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <div class="progress-details">
+            <p class="progress-detail-item">
+              <span class="detail-label">当前状态：</span>
+              <span id="currentStatus" class="detail-value">准备中</span>
+            </p>
+            <p class="progress-detail-item">
+              <span class="detail-label">已用时间：</span>
+              <span id="elapsedTime" class="detail-value">0秒</span>
+            </p>
+            <p class="progress-detail-item">
+              <span class="detail-label">预计剩余：</span>
+              <span id="estimatedTime" class="detail-value">计算中...</span>
+            </p>
           </div>
           <p class="note">⏱️ 生成通常需要30-120秒，请耐心等待</p>
         </div>
@@ -142,12 +256,29 @@
             <p>您的儿童识字小报已经生成完成</p>
           </div>
           <div class="result-image-container">
-            <img id="resultImage" src="" alt="生成的小报">
+            <img id="resultImage" src="" alt="生成的小报" class="clickable-image" title="点击放大查看">
           </div>
           <div class="button-group">
             <button id="downloadBtn" class="btn btn-success btn-large">📥 下载小报</button>
+            <button id="shareBtn" class="btn btn-secondary">📤 分享</button>
             <button id="viewHistoryBtn" class="btn btn-secondary">📜 查看历史</button>
             <button id="restartBtn" class="btn btn-secondary">🔄 重新开始</button>
+          </div>
+
+          <!-- 分享选项 -->
+          <div id="shareOptions" class="share-options" style="display: none;">
+            <button class="share-option-btn" onclick="copyImageToClipboard()">
+              <span class="share-icon">📋</span>
+              <span>复制图片</span>
+            </button>
+            <button class="share-option-btn" onclick="copyLinkToClipboard()">
+              <span class="share-icon">🔗</span>
+              <span>复制链接</span>
+            </button>
+            <button class="share-option-btn" onclick="downloadAsPDF()">
+              <span class="share-icon">📄</span>
+              <span>导出PDF</span>
+            </button>
           </div>
         </div>
 
@@ -197,6 +328,17 @@
           <button id="closeHistoryModal" class="btn-close">✕</button>
         </div>
 
+        <div class="history-controls">
+          <div class="search-box">
+            <input type="text" id="historySearch" class="search-input" placeholder="🔍 搜索主题或标题...">
+          </div>
+          <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">全部 (<span id="countAll">0</span>)</button>
+            <button class="filter-btn" data-filter="recent">最近7天 (<span id="countRecent">0</span>)</button>
+            <button class="filter-btn" data-filter="month">本月 (<span id="countMonth">0</span>)</button>
+          </div>
+        </div>
+
         <div class="modal-body">
           <div id="historyList" class="history-list">
             <!-- 历史记录将动态加载到这里 -->
@@ -211,7 +353,25 @@
     </div>
   </div>
 
+  <!-- Toast容器 -->
+  <div id="toast-container"></div>
+
+  <!-- Dialog遮罩层 -->
+  <div id="dialog-overlay">
+    <div class="dialog-box"></div>
+  </div>
+
+  <!-- 图片预览模态框 -->
+  <div id="imagePreviewModal" class="modal">
+    <div class="image-preview-container">
+      <button id="closeImagePreview" class="btn-close-preview">✕</button>
+      <img id="previewImage" src="" alt="预览">
+    </div>
+  </div>
+
   <!-- 引入JavaScript文件 -->
+  <script src="js/toast.js"></script>
+  <script src="js/dialog.js"></script>
   <script src="js/config.js"></script>
   <script src="js/vocabulary.js"></script>
   <script src="js/promptGenerator.js"></script>
