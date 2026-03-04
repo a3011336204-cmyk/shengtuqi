@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>儿童识字小报生成器</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <header>
+      <h1>🎨 儿童识字小报生成器</h1>
+      <div class="header-buttons">
+        <button id="historyBtn" class="btn-icon" title="查看历史">📜</button>
+        <button id="settingsBtn" class="btn-icon" title="设置API密钥">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 进度指示器 -->
+    <div class="progress-indicator">
+      <div class="progress-step active">
+        <div class="step-number">1</div>
+        <div class="step-label">输入主题</div>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step">
+        <div class="step-number">2</div>
+        <div class="step-label">输入标题</div>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step">
+        <div class="step-number">3</div>
+        <div class="step-label">词汇预览</div>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step">
+        <div class="step-number">4</div>
+        <div class="step-label">生成结果</div>
+      </div>
+    </div>
+
+    <!-- 步骤1：输入主题 -->
+    <div id="step1" class="step-content active">
+      <div class="step-card">
+        <h2>第一步：请输入主题/场景</h2>
+        <p class="hint">例如：超市、医院、公园、学校等</p>
+
+        <input type="text" id="themeInput" class="input-large" placeholder="请输入主题（2-20个字符）" maxlength="20">
+
+        <div class="theme-examples">
+          <p>常见主题：</p>
+          <button class="theme-example">超市</button>
+          <button class="theme-example">医院</button>
+          <button class="theme-example">公园</button>
+          <button class="theme-example">学校</button>
+          <button class="theme-example">动物园</button>
+          <button class="theme-example">餐厅</button>
+          <button class="theme-example">图书馆</button>
+          <button class="theme-example">海滩</button>
+          <button class="theme-example">农场</button>
+          <button class="theme-example">家庭</button>
+          <button class="theme-example">交通</button>
+          <button class="theme-example">季节</button>
+        </div>
+
+        <div class="button-group">
+          <button id="nextStep1" class="btn btn-primary btn-large">下一步 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤2：输入标题 -->
+    <div id="step2" class="step-content">
+      <div class="step-card">
+        <h2>第二步：请输入小报标题</h2>
+        <p class="hint">例如：《走进超市》《快乐医院》</p>
+
+        <input type="text" id="titleInput" class="input-large" placeholder="请输入标题">
+        <p class="note">💡 提示：如果不输入《》符号，系统会自动添加</p>
+
+        <div class="button-group">
+          <button id="prevStep2" class="btn btn-secondary">← 上一步</button>
+          <button id="nextStep2" class="btn btn-primary btn-large">下一步 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤3：词汇预览与编辑 -->
+    <div id="step3" class="step-content">
+      <div class="step-card">
+        <h2>第三步：词汇预览与编辑</h2>
+        <p class="hint">以下是为您准备的识字词汇，您可以编辑、添加或删除</p>
+
+        <div id="vocabHint" class="warning-box" style="display: none;">
+          ⚠️ 该主题暂无预定义词汇，请手动添加15-20个词汇（格式：pīn yīn 汉字）
+        </div>
+
+        <div class="vocab-section">
+          <h3>1. 核心角色与设施 <button class="btn-small btn-success" onclick="addVocab('core')">+ 添加</button></h3>
+          <div id="coreList" class="vocab-list"></div>
+        </div>
+
+        <div class="vocab-section">
+          <h3>2. 常见物品/工具 <button class="btn-small btn-success" onclick="addVocab('items')">+ 添加</button></h3>
+          <div id="itemsList" class="vocab-list"></div>
+        </div>
+
+        <div class="vocab-section">
+          <h3>3. 环境与装饰 <button class="btn-small btn-success" onclick="addVocab('environment')">+ 添加</button></h3>
+          <div id="envList" class="vocab-list"></div>
+        </div>
+
+        <div class="button-group">
+          <button id="prevStep3" class="btn btn-secondary">← 上一步</button>
+          <button id="generateBtn" class="btn btn-primary btn-large">🎨 生成小报</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤4：生成结果 -->
+    <div id="step4" class="step-content">
+      <div class="step-card">
+        <h2>第四步：生成结果</h2>
+
+        <!-- 加载状态 -->
+        <div id="loadingState" class="result-state">
+          <div class="loading-animation">
+            <div class="spinner"></div>
+            <p id="progressText">正在生成小报...</p>
+          </div>
+          <div class="progress-bar-container">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <p class="note">⏱️ 生成通常需要30-120秒，请耐心等待</p>
+        </div>
+
+        <!-- 成功状态 -->
+        <div id="successState" class="result-state" style="display: none;">
+          <div class="success-message">
+            <h3>✅ 生成成功！</h3>
+            <p>您的儿童识字小报已经生成完成</p>
+          </div>
+          <div class="result-image-container">
+            <img id="resultImage" src="" alt="生成的小报">
+          </div>
+          <div class="button-group">
+            <button id="downloadBtn" class="btn btn-success btn-large">📥 下载小报</button>
+            <button id="viewHistoryBtn" class="btn btn-secondary">📜 查看历史</button>
+            <button id="restartBtn" class="btn btn-secondary">🔄 重新开始</button>
+          </div>
+        </div>
+
+        <!-- 错误状态 -->
+        <div id="errorState" class="result-state" style="display: none;">
+          <div class="error-message">
+            <h3>❌ 生成失败</h3>
+            <p id="errorMessage">发生错误</p>
+          </div>
+          <div class="button-group">
+            <button id="retryBtn" class="btn btn-primary">🔄 重试</button>
+            <button id="restartBtn" class="btn btn-secondary">← 返回首页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API密钥模态框 -->
+    <div id="apiKeyModal" class="modal">
+      <div class="modal-content">
+        <h2>设置API密钥</h2>
+        <p class="hint">请输入您的Nano Banana Pro API密钥</p>
+
+        <input type="password" id="apiKeyInput" class="input-large" placeholder="请输入API密钥">
+
+        <div class="warning-box">
+          ⚠️ API密钥将存储在本地浏览器中，请勿在公共电脑上使用
+        </div>
+
+        <p class="note">
+          💡 如何获取API密钥：<br>
+          访问 <a href="https://kie.ai/api-key" target="_blank">https://kie.ai/api-key</a> 获取您的API密钥
+        </p>
+
+        <div class="button-group">
+          <button id="closeModal" class="btn btn-secondary">取消</button>
+          <button id="saveApiKey" class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 历史记录模态框 -->
+    <div id="historyModal" class="modal">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h2>📜 历史记录</h2>
+          <button id="closeHistoryModal" class="btn-close">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div id="historyList" class="history-list">
+            <!-- 历史记录将动态加载到这里 -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button onclick="clearAllHistory()" class="btn btn-danger">🗑️ 清空所有历史</button>
+          <button id="closeHistoryModal2" class="btn btn-secondary" onclick="hideHistoryModal()">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引入JavaScript文件 -->
+  <script src="js/config.js"></script>
+  <script src="js/vocabulary.js"></script>
+  <script src="js/promptGenerator.js"></script>
+  <script src="js/apiClient.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
